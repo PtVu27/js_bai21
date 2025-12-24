@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bài Tập CRUD DOM: Quản Lý Sản Phẩm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-[#f3f4f6] flex justify-center items-center min-h-screen">
+    
+    <div class="container flex flex-col items-center bg-[#ffffff] my-[15px] text-[#86b0be] text-[22px] font-bold w-full max-w-[700px]  border-[2px] rounded-[10px] border-[#ececec]">
+
+      <h1>Bài Tập CRUD DOM: Quản Lý Sản Phẩm</h1>   
+      <div id="product-form-area" class="flex flex-col shadow-md pl-[18px] gap-[10px] text-[#86b0be] text-[20px] w-full max-w-[640px] bg-[#ffffff] border-[1px] border-[#ececec] rounded-[5px]"> 
+        <h2>Thêm Sản phẩm Mới</h2>
+        <input type="text" 
+          id="product-name-input" 
+          class="ps-2 py-2 font-normal text-[18px] w-full max-w-[600px] bg-[#ffffff] border-[1px] border-[#ececec] rounded-[5px]" 
+          placeholder="Tên Sản phẩm" />
+        <input type="number" 
+          id="product-price-input" 
+          placeholder="Giá (VNĐ)" 
+          class="ps-2 py-2 font-normal text-[18px] w-full max-w-[600px] bg-[#ffffff] border-[1px] border-[#ececec] rounded-[5px]"/>
+        <input type="hidden" 
+          id="product-id-to-edit" 
+          value="" />
+        <button id="add-product-btn" 
+          class="ps-1 py-2 font-normal text-[18px] w-full max-w-[140px] bg-[#86b0be] text-[#ffffff] border-[1px] border-[#ececec] rounded-[5px]">Thêm Sản phẩm</button>
+        <button id="update-product-btn" 
+          class="ps-2 py-2 font-normal text-[18px] w-full max-w-[140px] bg-[#86b0be] text-[#ffffff] border-[1px] border-[#ececec] rounded-[5px] hidden"
+          style="display: none">
+            Lưu Thay đổi
+        </button>
+      </div>
+        
+      <div id="product-list-area" class="flex flex-col mt-[20px] shadow-md pl-[18px] gap-[10px] mb-[10px] text-[#3C4759] text-[20px] w-full max-w-[640px] bg-[#ffffff] border-[1px] border-[#ececec] rounded-[5px]">
+        <h2>Danh sách Sản phẩm</h2>
+        <table
+          id="product-table"
+          class ="bg-[#ffffff] border-[1px] w-full max-w-[600px] bg-[#ffffff] mt-[3px]"  
+        >
+          <thead>
+            <tr class="bg-[#86b0be] text-[#ffffff] text-[18px]">
+              <th>ID</th>
+              <th>Tên Sản phẩm</th>
+              <th>Giá</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="danhSachSanPham" class="text-black">
+            <tr class="border-b text-[18px] font-normal border-black">
+              <td class="py-3">1</td>
+              <td class="py-3">Bàn phím cơ</td>
+              <td class="py-3">1.200.000</td>
+              <td class="py-3 text-center space-x-2">
+                <button class="bg-[#f1b100] text-white px-3 py-1 rounded text-[14px] ">Sửa</button>
+                <button class="bg-[#fb2c37] text-white px-3 py-1 rounded text-[14px] ">Xóa</button>
+              </td>
+            </tr>
+            <tr class="border-b text-[18px] font-normal border-black">
+              <td class="py-3">2</td>
+              <td class="py-3">Máy tính bàn</td>
+              <td class="py-3">15.000.000</td>
+              <td class="py-3 text-center space-x-2">
+                <button class="bg-[#f1b100] text-white px-3 py-1 rounded text-[14px] ">Sửa</button>
+                <button class="bg-[#fb2c37] text-white px-3 py-1 rounded text-[14px] ">Xóa</button>
+              </td>
+            </tr>
+            <tr class="border-b text-[18px] font-normal border-black">
+              <td class="px-4 py-3">3</td>
+              <td class="px-4 py-3">Laptop cơ bản</td>
+              <td class="px-4 py-3">22.000.000</td>
+              <td class="px-4 py-3 text-center space-x-2">
+                <button class="bg-[#f1b100] text-white px-3 py-1 rounded text-[14px] ">Sửa</button>
+                <button class="bg-[#fb2c37] text-white px-3 py-1 rounded text-[14px] ">Xóa</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+  <script>
+  const nameInput = document.getElementById("product-name-input");
+  const priceInput = document.getElementById("product-price-input");
+  const addBtn = document.getElementById("add-product-btn");
+  const updateBtn = document.getElementById("update-product-btn");
+  const tbody = document.getElementById("danhSachSanPham");
+  const hiddenIdInput = document.getElementById("product-id-to-edit");
+
+  let editingId = null;
+
+  // ===== CẤU HÌNH GOOGLE SHEET =====
+  // QUAN TRỌNG: Thay URL này bằng URL Web App sau khi deploy Google Apps Script
+  const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwpDCmAHqTs7e8yHK51r1aPas8xmqnCczONSfkhfOjHqaiMToUNDRXmcfjdT5XGQvhofA/exec";
+
+  // Dữ liệu sản phẩm
+  let products = [];
+
+  // ===== HÀM GỌI API GOOGLE SHEET (JSONP) =====
+  const callGoogleSheetAPI = (params) => {
+    return new Promise((resolve, reject) => {
+      // Tạo tên callback unique
+      const callbackName = "jsonpCallback_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+      
+      // Tạo callback function
+      window[callbackName] = (response) => {
+        // Cleanup
+        delete window[callbackName];
+        document.head.removeChild(script);
+        resolve(response);
+      };
+      
+      // Tạo URL với params
+      const queryString = Object.keys(params)
+        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+        .join("&");
+      
+      const url = `${GOOGLE_SHEET_URL}?${queryString}&callback=${callbackName}`;
+      
+      // Tạo script tag
+      const script = document.createElement("script");
+      script.src = url;
+      script.onerror = () => {
+        delete window[callbackName];
+        document.head.removeChild(script);
+        reject(new Error("Không thể kết nối đến Google Sheet"));
+      };
+      
+      // Timeout sau 10 giây
+      setTimeout(() => {
+        if (window[callbackName]) {
+          delete window[callbackName];
+          if (script.parentNode) {
+            document.head.removeChild(script);
+          }
+          reject(new Error("Request timeout"));
+        }
+      }, 10000);
+      
+      document.head.appendChild(script);
+    });
+  };
+
+  // ===== HÀM GỬI SẢN PHẨM LÊN GOOGLE SHEET =====
+  const sendToGoogleSheet = async (action, product) => {
+    try {
+      const params = { action, ...product };
+      const response = await callGoogleSheetAPI(params);
+      console.log(`✅ ${action}:`, response);
+      return response;
+    } catch (error) {
+      console.error(`❌ Lỗi ${action}:`, error);
+      return { success: false, message: error.message };
+    }
+  };
+
+  // ===== HÀM LƯU TRỮ LOCAL =====
+  const loadData = () => {
+    const luuData = JSON.parse(localStorage.getItem("products"));
+    if (luuData && Array.isArray(luuData)) {
+      products = luuData;
+    } else {
+      products = [
+        { id: 1, name: "Bàn phím cơ", price: 1200000 },
+        { id: 2, name: "Máy tính bàn", price: 15000000 },
+        { id: 3, name: "Laptop cơ bản", price: 22000000 }
+      ];
+    }
+    localStorage.setItem("products", JSON.stringify(products));
+  };
+
+  const saveData = () => {
+    localStorage.setItem("products", JSON.stringify(products));
+  };
+
+  // ===== ESCAPE HTML ĐỂ TRÁNH XSS =====
+  const escapeHtml = (text) => {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  };
+
+  const formatPrice = (price) => Number(price).toLocaleString("vi-VN");
+
+  const renderTable = () => {
+    tbody.innerHTML = "";
+
+    products.forEach((p, index) => {
+      const tr = document.createElement("tr");
+      tr.className = index % 2 === 0 
+        ? "border-b text-[18px] font-normal border-black" 
+        : "border-b bg-gray-50 text-[18px] font-normal border-black";
+
+      tr.dataset.id = p.id;
+
+      tr.innerHTML = `
+        <td class="px-4 py-3">${escapeHtml(String(p.id))}</td>
+        <td class="px-4 py-3">${escapeHtml(p.name)}</td>
+        <td class="px-4 py-3">${formatPrice(p.price)}</td>
+        <td class="px-4 py-3 text-center space-x-2">
+          <button class="edit-btn bg-[#f1b100] text-white px-3 py-1 rounded text-[14px]">Sửa</button>
+          <button class="delete-btn bg-[#fb2c37] text-white px-3 py-1 rounded text-[14px]">Xóa</button>
+        </td>
+      `;
+
+      tbody.appendChild(tr);
+    });
+
+    attachEvents();
+  };
+
+  const attachEvents = () => {
+    document.querySelectorAll(".edit-btn").forEach(btn => {
+      btn.addEventListener("click", function () {
+        const row = this.closest("tr");
+        editingId = Number(row.dataset.id);
+
+        nameInput.value = row.children[1].textContent;
+        priceInput.value = row.children[2].textContent.replace(/\./g, "");
+
+        hiddenIdInput.value = editingId;
+
+        addBtn.style.display = "none";
+        updateBtn.style.display = "inline-block";
+      });
+    });
+
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+      btn.addEventListener("click", function () {
+        deleteProduct(this);
+      });
+    });
+  };
+
+  const addProduct = async () => {
+    const name = nameInput.value.trim();
+    const price = priceInput.value.trim();
+
+    if (!name || !price || isNaN(price) || price <= 0) {
+      alert("Vui lòng nhập tên và giá hợp lệ!");
+      return;
+    }
+
+    const newId = products.length ? Math.max(...products.map(p => Number(p.id))) + 1 : 1;
+    const newProduct = { id: newId, name, price: +price };
+
+    // Disable nút trong khi đang gửi
+    addBtn.disabled = true;
+    addBtn.textContent = "Đang lưu...";
+
+    // Gửi lên Google Sheet trước
+    const response = await sendToGoogleSheet("add", newProduct);
+    
+    if (response.success) {
+      // Chỉ thêm vào local nếu gửi thành công
+      products.push(newProduct);
+      nameInput.value = "";
+      priceInput.value = "";
+      renderTable();
+      saveData();
+      alert("✅ Đã thêm sản phẩm thành công!");
+    } else {
+      alert("❌ Lỗi: " + response.message);
+    }
+
+    addBtn.disabled = false;
+    addBtn.textContent = "Thêm Sản phẩm";
+  };
+
+  const updateProduct = async () => {
+    const name = nameInput.value.trim();
+    const price = priceInput.value.trim();
+
+    if (!name || !price || isNaN(price) || price <= 0) {
+      alert("Vui lòng nhập tên và giá hợp lệ!");
+      return;
+    }
+
+    const id = Number(hiddenIdInput.value);
+    const updatedProduct = { id, name, price: +price };
+
+    // Disable nút trong khi đang gửi
+    updateBtn.disabled = true;
+    updateBtn.textContent = "Đang lưu...";
+
+    // Gửi lên Google Sheet
+    const response = await sendToGoogleSheet("update", updatedProduct);
+    
+    if (response.success) {
+      products = products.map(p =>
+        p.id === id ? updatedProduct : p
+      );
+
+      nameInput.value = "";
+      priceInput.value = "";
+      hiddenIdInput.value = "";
+      editingId = null;
+
+      addBtn.style.display = "inline-block";
+      updateBtn.style.display = "none";
+
+      renderTable();
+      saveData();
+      alert("✅ Đã cập nhật sản phẩm thành công!");
+    } else {
+      alert("❌ Lỗi: " + response.message);
+    }
+
+    updateBtn.disabled = false;
+    updateBtn.textContent = "Lưu Thay đổi";
+  };
+
+  const deleteProduct = async (button) => {
+    if (!confirm("Bạn có chắc muốn xóa sản phẩm này?")) return;
+
+    const row = button.closest("tr");
+    const id = Number(row.dataset.id);
+
+    // Disable nút xóa
+    button.disabled = true;
+    button.textContent = "Đang xóa...";
+
+    // Gửi lên Google Sheet
+    const response = await sendToGoogleSheet("delete", { id });
+    
+    if (response.success) {
+      products = products.filter(p => Number(p.id) !== id);
+      renderTable();
+      saveData();
+      alert("✅ Đã xóa sản phẩm thành công!");
+    } else {
+      alert("❌ Lỗi: " + response.message);
+      button.disabled = false;
+      button.textContent = "Xóa";
+    }
+  };
+  
+  
+addBtn.addEventListener("click", () => {
+  addProduct();
+});
+
+updateBtn.addEventListener("click", () => {
+  updateProduct();
+});
+
+// ===== LOAD DỮ LIỆU KHI TRANG ĐƯỢC TẢI =====
+window.addEventListener("load", async () => {
+  // Hiển thị loading
+  tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4">Đang tải dữ liệu...</td></tr>';
+  
+  try {
+    // Thử load từ Google Sheet trước
+    const response = await callGoogleSheetAPI({ action: "list" });
+    
+    if (response.success && response.data && response.data.length > 0) {
+      products = response.data.map(p => ({
+        id: Number(p.id),
+        name: p.name,
+        price: Number(p.price)
+      }));
+      console.log("✅ Đã load dữ liệu từ Google Sheet:", products);
+    } else {
+      // Nếu Sheet trống hoặc lỗi, load từ localStorage
+      loadData();
+      console.log("📦 Load từ localStorage:", products);
+    }
+  } catch (error) {
+    console.error("❌ Không thể kết nối Google Sheet, load từ localStorage:", error);
+    loadData();
+  }
+  
+  saveData();
+  renderTable();
+});
+</script>
+</html>
